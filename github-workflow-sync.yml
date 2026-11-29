@@ -1,0 +1,23 @@
+# Goes in your repo at:  .github/workflows/sync.yml
+name: Sync Discogs collection
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes
+  workflow_dispatch: {}        # adds a manual "Run workflow" button
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Pull Discogs and push to the Worker
+        env:
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+          DISCOGS_USER: ${{ secrets.DISCOGS_USER }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          UPLOAD_KEY: ${{ secrets.UPLOAD_KEY }}
+        run: node sync.mjs
